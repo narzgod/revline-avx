@@ -69,9 +69,10 @@ const emptySocials = () => ({ instagram: "", tiktok: "", youtube: "", twitter: "
 /*  DEFAULT DATA                                                          */
 /* ---------------------------------------------------------------------- */
 
-const emptyDetail = (eyebrow, title) => ({
+const emptyDetail = (eyebrow, title, carCode = "") => ({
   eyebrow,
   title,
+  carCode,
   images: [],
   lineup: [
     { role: "SEAT 1", name: "", number: "", photo: "" },
@@ -457,7 +458,7 @@ function SatelliteLogo({ src, alt }) {
     <img
       src={src}
       alt={alt}
-      style={{ height: 56, width: "auto", marginBottom: 6 }}
+      style={{ height: 56, width: "auto", marginBottom: 0, display: "block" }}
       onError={() => setOk(false)}
     />
   );
@@ -657,7 +658,7 @@ function DetailPage({ detail, backLabel, onBack, drivers, onOpenDriver }) {
       <Divider />
 
       <p className="uppercase font-bold" style={{ color: RED, fontSize: 12, letterSpacing: "0.15em" }}>
-        Active Lineup · {detail.title}
+        Active Lineup · {detail.carCode || detail.title}
       </p>
       <div className="flex flex-col mt-4 mb-6">
         {detail.lineup.map((entry, i) => (
@@ -986,9 +987,13 @@ function LandingPage({ state, onLogoTap, onHall, onOpenLeague, onOpenDriver, onO
         <Divider />
         {state.satellite.name && (
           <>
-            {state.satellite.logo && <SatelliteLogo src={state.satellite.logo} alt={state.satellite.name} />}
             <p className="uppercase font-bold" style={{ color: "#4f8cff", fontSize: 12, letterSpacing: "0.15em" }}>{state.satellite.tagline}</p>
-            <h2 className="font-black uppercase text-white mt-1" style={{ fontSize: 32 }}>{state.satellite.name}</h2>
+            {state.satellite.logo && (
+              <div className="mt-3">
+                <SatelliteLogo src={state.satellite.logo} alt={state.satellite.name} />
+              </div>
+            )}
+            <h2 className="font-black uppercase text-white" style={{ fontSize: 32, marginTop: 2 }}>{state.satellite.name}</h2>
             <p className="mt-4" style={{ color: "#c4c4c4", fontSize: 14, lineHeight: 1.6 }}>{state.satellite.description}</p>
             <div className="mt-5">
               <SocialButtons socials={state.satellite.socials} variant="row" />
@@ -1334,7 +1339,10 @@ function DetailEditorFields({ detail, onChange }) {
   return (
     <>
       <Field label="Eyebrow tag"><TextInput value={detail.eyebrow} onChange={(e) => set({ eyebrow: e.target.value })} /></Field>
-      <Field label="Title"><TextInput value={detail.title} onChange={(e) => set({ title: e.target.value })} /></Field>
+      <Field label="Title (judul besar di atas)"><TextInput value={detail.title} onChange={(e) => set({ title: e.target.value })} /></Field>
+      <Field label="Kode mobil / label lineup (yang muncul di sebelah &quot;Active Lineup ·&quot;)">
+        <TextInput placeholder="Contoh: NRZGT Z06" value={detail.carCode || ""} onChange={(e) => set({ carCode: e.target.value })} />
+      </Field>
       <Field label="Foto mobil (carousel)">
         <ImageListEditor images={detail.images} onChange={(imgs) => set({ images: imgs })} />
       </Field>

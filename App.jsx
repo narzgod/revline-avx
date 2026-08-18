@@ -659,7 +659,7 @@ function DetailPage({ detail, backLabel, onBack, drivers, onOpenDriver }) {
       <p className="uppercase font-bold" style={{ color: RED, fontSize: 12, letterSpacing: "0.15em" }}>
         Active Lineup · {detail.title}
       </p>
-      <div className="flex flex-col mt-4">
+      <div className="flex flex-col mt-4 mb-6">
         {detail.lineup.map((entry, i) => (
           <div key={i} className="flex items-center gap-4 py-3" style={{ borderBottom: `1px solid ${LINE}` }}>
             <span className="font-semibold" style={{ color: MUTED_DARK, fontSize: 13, width: 20 }}>
@@ -677,14 +677,6 @@ function DetailPage({ detail, backLabel, onBack, drivers, onOpenDriver }) {
           </div>
         ))}
       </div>
-
-      <Divider />
-
-      <Eyebrow>The Family</Eyebrow>
-      <h2 className="font-black uppercase text-white mb-4" style={{ fontSize: 26 }}>
-        Official Drivers
-      </h2>
-      <DriverGrid drivers={drivers} onOpen={onOpenDriver} />
     </div>
   );
 }
@@ -912,8 +904,8 @@ function LandingPage({ state, onLogoTap, onHall, onOpenLeague, onOpenDriver, onO
         <Divider />
         <div className="flex justify-between">
           <div>
-            <p className="font-black" style={{ color: RED, fontSize: 28, lineHeight: 1 }}>{state.heroStats.stars}</p>
-            <p className="uppercase font-semibold mt-1" style={{ fontSize: 11, color: MUTED, letterSpacing: "0.05em" }}>Championship Stars</p>
+            <p className="font-black" style={{ color: RED, fontSize: 28, lineHeight: 1 }}>{String(state.heroStats.stars).padStart(2, "0")}</p>
+            <p className="uppercase font-semibold mt-1" style={{ fontSize: 11, color: MUTED, letterSpacing: "0.05em" }}>Championship Title</p>
           </div>
           <div>
             <p className="font-black" style={{ color: RED, fontSize: 28, lineHeight: 1 }}>{String(state.heroStats.drivers).padStart(2, "0")}</p>

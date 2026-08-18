@@ -128,6 +128,7 @@ const defaultState = () => ({
   hallOfChampions: {
     intro: "A history written in tire smoke, late nights, and relentless precision.",
     stars: 4,
+    bannerImage: "",
     seasons: [
       {
         id: "s1",
@@ -358,14 +359,16 @@ function GlobalStyle() {
       .avx-menu-item:last-child { border-bottom:none !important; }
       .avx-footer-link:hover { color:${RED} !important; }
       .avx-social-btn:hover { border-color:#fff; }
+      .avx-hall-banner:hover .avx-circle-arrow { background:${RED}; border-color:${RED}; }
+      .avx-circle-arrow { transition: background .15s, border-color .15s; }
 
       /* ---- tactile press feedback on interactive elements ---- */
       .avx-btn-primary, .avx-btn-outline, .avx-driver-card, .avx-card, .avx-menu-btn,
-      .avx-carousel-arrow, .avx-social-btn, .avx-view-profile-pill, .avx-footer-link, .avx-link {
+      .avx-carousel-arrow, .avx-social-btn, .avx-view-profile-pill, .avx-footer-link, .avx-link, .avx-hall-banner {
         transition: background .15s, border-color .15s, color .15s, opacity .15s, transform .12s;
       }
       .avx-btn-primary:active, .avx-btn-outline:active, .avx-driver-card:active, .avx-card:active,
-      .avx-menu-btn:active, .avx-carousel-arrow:active, .avx-social-btn:active { transform: scale(0.96); }
+      .avx-menu-btn:active, .avx-carousel-arrow:active, .avx-social-btn:active, .avx-hall-banner:active { transform: scale(0.98); }
 
       /* ---- page + dropdown entrance animation ---- */
       @keyframes avxFadeIn { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:translateY(0); } }
@@ -677,7 +680,7 @@ function DetailPage({ detail, backLabel, onBack, drivers, onOpenDriver }) {
 
       <Divider />
 
-      <Eyebrow>The Grid</Eyebrow>
+      <Eyebrow>The Family</Eyebrow>
       <h2 className="font-black uppercase text-white mb-4" style={{ fontSize: 26 }}>
         Official Drivers
       </h2>
@@ -794,7 +797,7 @@ function HallOfChampionsPage({ data, onBack, onOpenSeason }) {
 /*  LANDING PAGE                                                          */
 /* ---------------------------------------------------------------------- */
 
-function LandingPage({ state, onLogoTap, onHall, onOpenLeague, onOpenDriver }) {
+function LandingPage({ state, onLogoTap, onHall, onOpenLeague, onOpenDriver, onOpenDriversPage, onOpenLeaguesPage }) {
   const [menuOpen, setMenuOpen] = useState(false);
 
   const titleWords = (state.hero.title || "").trim().split(/\s+/);
@@ -869,8 +872,39 @@ function LandingPage({ state, onLogoTap, onHall, onOpenLeague, onOpenDriver }) {
         <p className="mt-5" style={{ color: "#c4c4c4", fontSize: 16, lineHeight: 1.6 }}>
           {state.hero.tagline}
         </p>
-        <button onClick={onHall} className="avx-btn-primary flex items-center justify-between gap-3 px-5 py-4 mt-8 font-bold uppercase text-sm w-full">
-          Hall of Champions <ArrowUpRight size={18} />
+        <button
+          onClick={onHall}
+          className="avx-hall-banner block w-full text-left"
+          style={{ position: "relative", aspectRatio: "4/5", marginTop: 28, overflow: "hidden", background: "#141414", border: "none", padding: 0 }}
+        >
+          {state.hallOfChampions.bannerImage ? (
+            <img src={state.hallOfChampions.bannerImage} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+          ) : (
+            <div className="flex items-center justify-center h-full" style={{ color: MUTED_DARK, fontSize: 13 }}>No image</div>
+          )}
+          <div
+            style={{
+              position: "absolute",
+              inset: 0,
+              background: "linear-gradient(180deg, rgba(0,0,0,0) 32%, rgba(0,0,0,0.55) 62%, rgba(0,0,0,0.94) 100%)",
+            }}
+          />
+          <div style={{ position: "absolute", left: 20, top: 20 }}>
+            <Eyebrow>Hall of Records</Eyebrow>
+          </div>
+          <div style={{ position: "absolute", left: 20, right: 78, bottom: 24 }}>
+            <h2 className="font-black uppercase text-white" style={{ fontSize: 32, lineHeight: 1 }}>
+              World Constructors
+              <br />
+              Champions
+            </h2>
+          </div>
+          <div
+            className="avx-circle-arrow flex items-center justify-center"
+            style={{ position: "absolute", right: 20, bottom: 20, width: 46, height: 46, borderRadius: "50%", border: "1.5px solid #fff" }}
+          >
+            <ArrowUpRight size={20} color="#fff" />
+          </div>
         </button>
       </div>
 
@@ -896,9 +930,14 @@ function LandingPage({ state, onLogoTap, onHall, onOpenLeague, onOpenDriver }) {
         <Eyebrow>Current Race</Eyebrow>
         <h2 className="font-black uppercase text-white mb-5" style={{ fontSize: 30 }}>Active League</h2>
 
-        <div className="flex flex-col gap-5">
+        <div className="avx-scrollx" style={{ gap: 14, marginBottom: 16 }}>
           {state.activeLeagues.map((lg) => (
-            <button key={lg.id} onClick={() => onOpenLeague(lg.id)} className="avx-card text-left" style={{ background: "none", border: "none" }}>
+            <button
+              key={lg.id}
+              onClick={() => onOpenLeague(lg.id)}
+              className="avx-card text-left"
+              style={{ background: "none", border: "none", width: "82%" }}
+            >
               <div style={{ aspectRatio: "16/11", background: "#141414", overflow: "hidden" }}>
                 {lg.cover ? (
                   <img src={lg.cover} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
@@ -916,12 +955,39 @@ function LandingPage({ state, onLogoTap, onHall, onOpenLeague, onOpenDriver }) {
             </button>
           ))}
         </div>
+
+        <button onClick={onOpenLeaguesPage} className="avx-btn-outline flex items-center justify-center gap-2 py-3.5 font-bold uppercase text-sm w-full">
+          View More <ArrowUpRight size={16} />
+        </button>
       </div>
 
       <div className="px-6 mt-12" id="sec-drivers" style={{ scrollMarginTop: 90 }}>
-        <Eyebrow>The Grid</Eyebrow>
+        <Eyebrow>The Family</Eyebrow>
         <h2 className="font-black uppercase text-white mb-5" style={{ fontSize: 30 }}>Official Drivers</h2>
-        <DriverGrid drivers={state.drivers} onOpen={onOpenDriver} />
+
+        <div className="avx-scrollx" style={{ gap: 14, marginBottom: 16 }}>
+          {state.drivers.map((d) => (
+            <button key={d.id} onClick={() => onOpenDriver(d.id)} className="avx-driver-card" style={{ width: "46%" }}>
+              <div style={{ position: "relative", aspectRatio: "1/1", background: "#141414", overflow: "hidden" }}>
+                <Avatar src={d.photo} fill fallback={d.name?.[0] || "?"} />
+                <div
+                  className="avx-view-profile-pill absolute flex items-center gap-1 font-bold uppercase"
+                  style={{ right: 6, bottom: 6, fontSize: 8, letterSpacing: "0.04em", color: "#fff", padding: "4px 6px", background: "rgba(0,0,0,0.65)", border: `1px solid ${RED}`, backdropFilter: "blur(4px)" }}
+                >
+                  View Profile <ArrowUpRight size={9} color={RED} />
+                </div>
+              </div>
+              <p className="font-black uppercase text-white mt-3" style={{ fontSize: 18, lineHeight: 1.1 }}>{d.name || "Unnamed"}</p>
+              <p className="mt-1" style={{ fontSize: 12 }}>
+                <span style={{ color: RED }}>#{d.number || "—"}</span> <span style={{ color: MUTED }}>· {d.status}</span>
+              </p>
+            </button>
+          ))}
+        </div>
+
+        <button onClick={onOpenDriversPage} className="avx-btn-outline flex items-center justify-center gap-2 py-3.5 font-bold uppercase text-sm w-full">
+          Explore More <ArrowUpRight size={16} />
+        </button>
       </div>
 
       <div className="px-6 mt-14" id="sec-satellite" style={{ scrollMarginTop: 90 }}>
@@ -980,6 +1046,68 @@ function LandingPage({ state, onLogoTap, onHall, onOpenLeague, onOpenDriver }) {
           <br />
           FR Legends Motorsport
         </p>
+      </div>
+    </div>
+  );
+}
+
+/* ---------------------------------------------------------------------- */
+/*  THE FAMILY — full Official Drivers page                              */
+/* ---------------------------------------------------------------------- */
+
+function DriversPage({ drivers, onBack, onOpenDriver }) {
+  return (
+    <div className="avx-root min-h-screen px-6 py-6">
+      <BackLink onClick={onBack}>Back to home</BackLink>
+
+      <div style={{ marginTop: 24 }}>
+        <Eyebrow>The Family</Eyebrow>
+        <h1 className="font-black uppercase text-white mb-6" style={{ fontSize: 38, lineHeight: 1 }}>
+          Official Drivers
+        </h1>
+      </div>
+
+      <DriverGrid drivers={drivers} onOpen={onOpenDriver} />
+    </div>
+  );
+}
+
+/* ---------------------------------------------------------------------- */
+/*  ACTIVE LEAGUE — full leagues page                                    */
+/* ---------------------------------------------------------------------- */
+
+function LeaguesPage({ leagues, onBack, onOpenLeague }) {
+  return (
+    <div className="avx-root min-h-screen px-6 py-6">
+      <BackLink onClick={onBack}>Back to home</BackLink>
+
+      <div style={{ marginTop: 24 }}>
+        <Eyebrow>Current Race</Eyebrow>
+        <h1 className="font-black uppercase text-white mb-6" style={{ fontSize: 38, lineHeight: 1 }}>
+          Active League
+        </h1>
+      </div>
+
+      <div className="flex flex-col gap-5">
+        {leagues.map((lg) => (
+          <button key={lg.id} onClick={() => onOpenLeague(lg.id)} className="avx-card text-left" style={{ background: "none", border: "none" }}>
+            <div style={{ aspectRatio: "16/11", background: "#141414", overflow: "hidden" }}>
+              {lg.cover ? (
+                <img src={lg.cover} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+              ) : (
+                <div className="flex items-center justify-center h-full" style={{ color: MUTED_DARK, fontSize: 13 }}>No image</div>
+              )}
+            </div>
+            <div className="flex items-center justify-between py-4" style={{ borderBottom: `1px solid ${LINE}` }}>
+              <div>
+                <p className="font-semibold" style={{ color: RED, fontSize: 12, letterSpacing: "0.1em" }}>{lg.tag}</p>
+                <p className="font-black uppercase text-white mt-1" style={{ fontSize: 22 }}>{lg.cardTitle}</p>
+              </div>
+              <ChevronRight size={22} color={MUTED} />
+            </div>
+          </button>
+        ))}
+        {!leagues.length && <p style={{ color: MUTED, fontSize: 14 }}>Belum ada league aktif.</p>}
       </div>
     </div>
   );
@@ -1346,6 +1474,9 @@ function AdminPanel({ state, mutate, onExit }) {
       <AdminSection title="Hall of Champions - Intro">
         <Field label="Intro text"><TextArea value={state.hallOfChampions.intro} onChange={(e) => update({ hallOfChampions: { ...state.hallOfChampions, intro: e.target.value } })} /></Field>
         <Field label="Stars"><TextInput type="number" value={state.hallOfChampions.stars} onChange={(e) => update({ hallOfChampions: { ...state.hallOfChampions, stars: Number(e.target.value) } })} /></Field>
+        <Field label="Banner image (kartu Hall of Champions di landing page)">
+          <ImageUploadField value={state.hallOfChampions.bannerImage} onChange={(url) => update({ hallOfChampions: { ...state.hallOfChampions, bannerImage: url } })} aspect="16/10" />
+        </Field>
       </AdminSection>
 
       {/* Seasons */}
@@ -1473,13 +1604,15 @@ export default function RevlineAVX() {
   const [state, setState] = useState(defaultState());
   const [ready, setReady] = useState(false);
   const [connError, setConnError] = useState(null);
-  const [view, setView] = useState("landing"); // landing | hall | detail | driver | admin
-  const [detailSource, setDetailSource] = useState(null); // {type:'league'|'season', id}
+  const [view, setView] = useState("landing"); // landing | hall | detail | driver | drivers | leagues | admin
+  const [detailSource, setDetailSource] = useState(null); // {type:'league'|'season', id, backTo}
   const [driverSource, setDriverSource] = useState(null); // {id, backTo}
   const [showAdminLogin, setShowAdminLogin] = useState(false);
 
   const stateRef = useRef(state);
   stateRef.current = state;
+  const detailSourceRef = useRef(detailSource);
+  detailSourceRef.current = detailSource;
 
   useEffect(() => {
     let cancelled = false;
@@ -1513,8 +1646,57 @@ export default function RevlineAVX() {
   const findSeason = (id) => state.hallOfChampions.seasons.find((s) => s.id === id);
   const findDriver = (id) => state.drivers.find((d) => d.id === id);
 
-  const openDriver = (id, backTo) => { setDriverSource({ id, backTo }); setView("driver"); };
-  const backFromDriver = () => setView(driverSource?.backTo || "landing");
+  // ---- Shareable URL (hash) routing -------------------------------------
+  // Every page has its own #/... address so it can be copied and opened
+  // directly. Admin is intentionally left out of this (stays a hidden,
+  // passcode-gated feature, not a bookmarkable/shareable URL).
+  const hashFor = (v) => {
+    if (v === "hall") return "#/hall";
+    if (v === "drivers") return "#/drivers";
+    if (v === "leagues") return "#/leagues";
+    if (v === "detail") {
+      const ds = detailSourceRef.current;
+      if (ds) return `#/${ds.type === "league" ? "league" : "season"}/${ds.id}`;
+    }
+    return "#/";
+  };
+  const goTo = (path) => { try { window.history.pushState(null, "", path); } catch (e) {} };
+
+  const applyHash = useCallback(() => {
+    const raw = decodeURIComponent(window.location.hash.replace(/^#\/?/, ""));
+    const [seg, id] = raw.split("/").filter(Boolean);
+    if (seg === "drivers") { setView("drivers"); return; }
+    if (seg === "leagues") { setView("leagues"); return; }
+    if (seg === "hall") { setView("hall"); return; }
+    if (seg === "driver" && id) { setDriverSource({ id, backTo: "landing" }); setView("driver"); return; }
+    if (seg === "league" && id) { setDetailSource({ type: "league", id, backTo: "landing" }); setView("detail"); return; }
+    if (seg === "season" && id) { setDetailSource({ type: "season", id, backTo: "hall" }); setView("detail"); return; }
+    setView("landing");
+  }, []);
+
+  useEffect(() => {
+    applyHash();
+    window.addEventListener("popstate", applyHash);
+    return () => window.removeEventListener("popstate", applyHash);
+  }, [applyHash]);
+
+  const openHall = () => { setView("hall"); goTo("#/hall"); };
+  const openDriversPage = () => { setView("drivers"); goTo("#/drivers"); };
+  const openLeaguesPage = () => { setView("leagues"); goTo("#/leagues"); };
+  const openLeagueDetail = (id, backTo = "landing") => { setDetailSource({ type: "league", id, backTo }); setView("detail"); goTo(`#/league/${id}`); };
+  const openSeasonDetail = (id) => { setDetailSource({ type: "season", id, backTo: "hall" }); setView("detail"); goTo(`#/season/${id}`); };
+  const openDriver = (id, backTo = "landing") => { setDriverSource({ id, backTo }); setView("driver"); goTo(`#/driver/${id}`); };
+  const backFromDriver = () => {
+    const to = driverSource?.backTo || "landing";
+    setView(to);
+    goTo(hashFor(to));
+  };
+  const backFromDetail = () => {
+    const to = detailSource?.backTo || (detailSource?.type === "season" ? "hall" : "landing");
+    setView(to);
+    goTo(hashFor(to));
+  };
+  const backToLanding = () => { setView("landing"); goTo("#/"); };
 
   if (connError) {
     return (
@@ -1543,29 +1725,39 @@ export default function RevlineAVX() {
         <LandingPage
           state={state}
           onLogoTap={() => setShowAdminLogin(true)}
-          onHall={() => setView("hall")}
-          onOpenLeague={(id) => { setDetailSource({ type: "league", id }); setView("detail"); }}
+          onHall={openHall}
+          onOpenLeague={(id) => openLeagueDetail(id, "landing")}
           onOpenDriver={(id) => openDriver(id, "landing")}
+          onOpenDriversPage={openDriversPage}
+          onOpenLeaguesPage={openLeaguesPage}
         />
       )}
 
       {view === "hall" && (
         <HallOfChampionsPage
           data={state.hallOfChampions}
-          onBack={() => setView("landing")}
-          onOpenSeason={(id) => { setDetailSource({ type: "season", id }); setView("detail"); }}
+          onBack={backToLanding}
+          onOpenSeason={openSeasonDetail}
         />
+      )}
+
+      {view === "drivers" && (
+        <DriversPage drivers={state.drivers} onBack={backToLanding} onOpenDriver={(id) => openDriver(id, "drivers")} />
+      )}
+
+      {view === "leagues" && (
+        <LeaguesPage leagues={state.activeLeagues} onBack={backToLanding} onOpenLeague={(id) => openLeagueDetail(id, "leagues")} />
       )}
 
       {view === "detail" && detailSource && (
         (() => {
           const item = detailSource.type === "league" ? findLeague(detailSource.id) : findSeason(detailSource.id);
-          if (!item) { setView("landing"); return null; }
+          if (!item) { backToLanding(); return null; }
           return (
             <DetailPage
               detail={item.detail}
               backLabel={detailSource.type === "league" ? "Back to active league" : "Back to hall of champions"}
-              onBack={() => setView(detailSource.type === "league" ? "landing" : "hall")}
+              onBack={backFromDetail}
               drivers={state.drivers}
               onOpenDriver={(id) => openDriver(id, "detail")}
             />

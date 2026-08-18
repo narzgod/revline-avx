@@ -579,15 +579,15 @@ function DriverDetailPage({ driver, onBack }) {
 /*  LEAGUE / SEASON DETAIL PAGE (shared by Active League + Hall seasons)  */
 /* ---------------------------------------------------------------------- */
 
-function DetailPage({ detail, backLabel, onBack, drivers, onOpenDriver }) {
-  const images = detail.images?.length ? detail.images : [""];
+function ImageCarousel({ images, aspect = "16/10" }) {
+  const list = images?.length ? images : [""];
   const scrollRef = useRef(null);
   const [activeIdx, setActiveIdx] = useState(0);
 
   const scrollToIndex = (idx) => {
     const el = scrollRef.current;
     if (!el) return;
-    const clamped = Math.max(0, Math.min(images.length - 1, idx));
+    const clamped = Math.max(0, Math.min(list.length - 1, idx));
     el.scrollTo({ left: clamped * el.clientWidth, behavior: "smooth" });
   };
 
@@ -598,70 +598,63 @@ function DetailPage({ detail, backLabel, onBack, drivers, onOpenDriver }) {
   };
 
   return (
-    <div className="avx-root min-h-screen px-6 py-6">
-      <BackLink onClick={onBack}>{backLabel}</BackLink>
-
-      <div style={{ marginTop: 24 }}>
-        <Eyebrow>{detail.eyebrow}</Eyebrow>
-        <h1 className="font-black uppercase text-white" style={{ fontSize: 34, lineHeight: 1.05 }}>
-          {detail.title}
-        </h1>
+    <div style={{ position: "relative" }}>
+      <div ref={scrollRef} onScroll={handleScroll} className="avx-scrollx" style={{ gap: 10 }}>
+        {list.map((img, i) => (
+          <div key={i} style={{ width: "100%", aspectRatio: aspect, background: "#141414", overflow: "hidden" }}>
+            {img ? (
+              <img src={img} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+            ) : (
+              <div className="flex items-center justify-center h-full" style={{ color: MUTED_DARK, fontSize: 13 }}>
+                No image
+              </div>
+            )}
+          </div>
+        ))}
       </div>
 
-      <div style={{ position: "relative", marginTop: 20 }}>
-        <div ref={scrollRef} onScroll={handleScroll} className="avx-scrollx" style={{ gap: 10 }}>
-          {images.map((img, i) => (
-            <div key={i} style={{ width: "100%", aspectRatio: "16/10", background: "#141414", overflow: "hidden" }}>
-              {img ? (
-                <img src={img} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
-              ) : (
-                <div className="flex items-center justify-center h-full" style={{ color: MUTED_DARK, fontSize: 13 }}>
-                  No image
-                </div>
-              )}
-            </div>
-          ))}
-        </div>
+      {list.length > 1 && (
+        <>
+          <button
+            onClick={() => scrollToIndex(activeIdx - 1)}
+            disabled={activeIdx === 0}
+            className="avx-carousel-arrow flex items-center justify-center absolute"
+            style={{ left: 10, top: "50%", transform: "translateY(-50%)", width: 34, height: 34, background: "rgba(0,0,0,0.55)", border: "1px solid #444", color: "#fff", opacity: activeIdx === 0 ? 0.35 : 1 }}
+            aria-label="Foto sebelumnya"
+          >
+            <ChevronLeft size={18} />
+          </button>
+          <button
+            onClick={() => scrollToIndex(activeIdx + 1)}
+            disabled={activeIdx === list.length - 1}
+            className="avx-carousel-arrow flex items-center justify-center absolute"
+            style={{ right: 10, top: "50%", transform: "translateY(-50%)", width: 34, height: 34, background: "rgba(0,0,0,0.55)", border: "1px solid #444", color: "#fff", opacity: activeIdx === list.length - 1 ? 0.35 : 1 }}
+            aria-label="Foto berikutnya"
+          >
+            <ChevronRight size={18} />
+          </button>
+          <div className="flex items-center justify-center gap-1.5 absolute" style={{ bottom: 8, left: 0, right: 0 }}>
+            {list.map((_, i) => (
+              <span
+                key={i}
+                style={{ width: i === activeIdx ? 14 : 6, height: 6, background: i === activeIdx ? RED : "rgba(255,255,255,0.5)", transition: "width .2s" }}
+              />
+            ))}
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
 
-        {images.length > 1 && (
-          <>
-            <button
-              onClick={() => scrollToIndex(activeIdx - 1)}
-              disabled={activeIdx === 0}
-              className="avx-carousel-arrow flex items-center justify-center absolute"
-              style={{ left: 10, top: "50%", transform: "translateY(-50%)", width: 36, height: 36, background: "rgba(0,0,0,0.55)", border: "1px solid #444", color: "#fff", opacity: activeIdx === 0 ? 0.35 : 1 }}
-              aria-label="Foto sebelumnya"
-            >
-              <ChevronLeft size={20} />
-            </button>
-            <button
-              onClick={() => scrollToIndex(activeIdx + 1)}
-              disabled={activeIdx === images.length - 1}
-              className="avx-carousel-arrow flex items-center justify-center absolute"
-              style={{ right: 10, top: "50%", transform: "translateY(-50%)", width: 36, height: 36, background: "rgba(0,0,0,0.55)", border: "1px solid #444", color: "#fff", opacity: activeIdx === images.length - 1 ? 0.35 : 1 }}
-              aria-label="Foto berikutnya"
-            >
-              <ChevronRight size={20} />
-            </button>
-            <div className="flex items-center justify-center gap-1.5 absolute" style={{ bottom: 10, left: 0, right: 0 }}>
-              {images.map((_, i) => (
-                <span
-                  key={i}
-                  style={{ width: i === activeIdx ? 16 : 6, height: 6, background: i === activeIdx ? RED : "rgba(255,255,255,0.5)", transition: "width .2s" }}
-                />
-              ))}
-            </div>
-          </>
-        )}
-      </div>
-
-      <Divider />
-
+function LineupList({ lineup, label }) {
+  return (
+    <>
       <p className="uppercase font-bold" style={{ color: RED, fontSize: 12, letterSpacing: "0.15em" }}>
-        Active Lineup · {detail.carCode || detail.title}
+        {label}
       </p>
-      <div className="flex flex-col mt-4 mb-6">
-        {detail.lineup.map((entry, i) => (
+      <div className="flex flex-col mt-4">
+        {lineup.map((entry, i) => (
           <div key={i} className="flex items-center gap-4 py-3" style={{ borderBottom: `1px solid ${LINE}` }}>
             <span className="font-semibold" style={{ color: MUTED_DARK, fontSize: 13, width: 20 }}>
               {String(i + 1).padStart(2, "0")}
@@ -678,6 +671,31 @@ function DetailPage({ detail, backLabel, onBack, drivers, onOpenDriver }) {
           </div>
         ))}
       </div>
+    </>
+  );
+}
+
+function DetailPage({ detail, backLabel, onBack, drivers, onOpenDriver }) {
+  return (
+    <div className="avx-root min-h-screen px-6 py-6">
+      <BackLink onClick={onBack}>{backLabel}</BackLink>
+
+      <div style={{ marginTop: 24 }}>
+        <Eyebrow>{detail.eyebrow}</Eyebrow>
+        <h1 className="font-black uppercase text-white" style={{ fontSize: 34, lineHeight: 1.05 }}>
+          {detail.title}
+        </h1>
+      </div>
+
+      <div style={{ marginTop: 20 }}>
+        <ImageCarousel images={detail.images} />
+      </div>
+
+      <Divider />
+
+      <div className="mb-6">
+        <LineupList lineup={detail.lineup} label={`Active Lineup · ${detail.carCode || detail.title}`} />
+      </div>
     </div>
   );
 }
@@ -686,7 +704,7 @@ function DetailPage({ detail, backLabel, onBack, drivers, onOpenDriver }) {
 /*  HALL OF CHAMPIONS PAGE                                                */
 /* ---------------------------------------------------------------------- */
 
-function HallOfChampionsPage({ data, onBack, onOpenSeason }) {
+function HallOfChampionsPage({ data, onBack }) {
   return (
     <div className="avx-root min-h-screen px-6 py-6">
       <BackLink onClick={onBack}>Back to home</BackLink>
@@ -718,15 +736,10 @@ function HallOfChampionsPage({ data, onBack, onOpenSeason }) {
 
       <div className="flex flex-col mt-4">
         {data.seasons.map((s, i) => (
-          <button
+          <div
             key={s.id}
-            onClick={() => onOpenSeason(s.id)}
-            className="avx-card text-left py-4"
-            style={
-              i === 0
-                ? { background: "none", border: "none" }
-                : { borderTop: `1px solid ${LINE}`, background: "none", border: "none", borderTopWidth: 1, borderTopColor: LINE, borderTopStyle: "solid" }
-            }
+            className="py-5"
+            style={i === 0 ? {} : { borderTop: `1px solid ${LINE}` }}
           >
             <div className="flex items-center gap-2">
               <span className="font-semibold" style={{ color: RED, fontSize: 12 }}>
@@ -746,7 +759,18 @@ function HallOfChampionsPage({ data, onBack, onOpenSeason }) {
             <p className="mt-1" style={{ color: YELLOW, fontSize: 13 }}>
               {s.podiums} Podiums
             </p>
-          </button>
+
+            <div className="mt-4">
+              <ImageCarousel images={s.detail?.images} />
+            </div>
+
+            <div className="mt-4">
+              <LineupList
+                lineup={s.detail?.lineup || []}
+                label={`Line Up History · ${s.detail?.carCode || s.detail?.title || "Revline AVX"}`}
+              />
+            </div>
+          </div>
         ))}
       </div>
 
@@ -887,7 +911,7 @@ function LandingPage({ state, onLogoTap, onHall, onOpenLeague, onOpenDriver, onO
           </div>
           <div style={{ position: "absolute", left: 20, right: 78, bottom: 24 }}>
             <h2 className="font-black uppercase text-white" style={{ fontSize: 32, lineHeight: 1 }}>
-              World Constructors
+              Hall of
               <br />
               Champions
             </h2>
@@ -1737,7 +1761,6 @@ export default function RevlineAVX() {
         <HallOfChampionsPage
           data={state.hallOfChampions}
           onBack={backToLanding}
-          onOpenSeason={openSeasonDetail}
         />
       )}
 

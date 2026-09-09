@@ -54,6 +54,15 @@ const LINE = "#DEDEDE";
 
 const genId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 
+// Mengubah nomor format lokal Indonesia (08xxx) jadi format internasional
+// (628xxx) yang dibutuhkan link wa.me. Nomor yang sudah diawali 62 atau kode
+// negara lain dibiarkan apa adanya (hanya karakter non-angka yang dibuang).
+const toWhatsAppNumber = (raw) => {
+  const digits = (raw || "").replace(/[^0-9]/g, "");
+  if (digits.startsWith("0")) return "62" + digits.slice(1);
+  return digits;
+};
+
 /* ---------------------------------------------------------------------- */
 /*  LANGUAGE (Indonesian / English) toggle                               */
 /* ---------------------------------------------------------------------- */
@@ -2039,9 +2048,9 @@ function AdminPanel({ state, mutate, onExit }) {
         )}
         <div className="flex flex-col gap-4">
           {state.ventraApplications.map((a) => (
-            <div key={a.id} style={{ border: `1px solid ${LINE}`, padding: 12 }}>
-              <div className="flex items-center justify-between mb-2">
-                <p className="font-bold text-white text-sm">{a.name}</p>
+            <div key={a.id} style={{ border: `1px solid ${LINE}`, padding: 14, background: "#fafafa" }}>
+              <div className="flex items-center justify-between mb-1">
+                <p className="font-bold avx-ink" style={{ fontSize: 16 }}>{a.name || "(Tanpa nama)"}</p>
                 <button
                   onClick={() => update({ ventraApplications: state.ventraApplications.filter((x) => x.id !== a.id) })}
                   className="avx-link text-xs font-bold uppercase"
@@ -2049,17 +2058,39 @@ function AdminPanel({ state, mutate, onExit }) {
                   Hapus
                 </button>
               </div>
-              <p style={{ color: MUTED, fontSize: 12 }}>{new Date(a.submittedAt).toLocaleString("id-ID")}</p>
-              <p className="mt-2" style={{ color: "#ddd", fontSize: 13 }}><b>Kontrol:</b> {a.control}</p>
-              <p style={{ color: "#ddd", fontSize: 13 }}><b>Tim sekarang:</b> {a.currentTeam || "-"}</p>
-              <p style={{ color: "#ddd", fontSize: 13 }}><b>Pernah di tim:</b> {a.pastTeams || "-"}</p>
-              <p style={{ color: "#ddd", fontSize: 13 }}><b>Bersedia pindah:</b> {a.willingToLeave}</p>
-              <p style={{ color: "#ddd", fontSize: 13 }}><b>Pengalaman:</b> {a.experience || "-"}</p>
-              <p style={{ color: "#ddd", fontSize: 13 }}>
-                <b>Statistik:</b> Race {a.stats?.race || 0} · Wins {a.stats?.wins || 0} · Podium {a.stats?.podium || 0} · Pole {a.stats?.pole || 0}
-              </p>
+              <p className="mb-3" style={{ color: MUTED, fontSize: 12 }}>{new Date(a.submittedAt).toLocaleString("id-ID")}</p>
+
+              <div className="flex flex-col gap-1.5">
+                <p style={{ fontSize: 13 }}>
+                  <span className="font-bold avx-ink">Kontrol: </span>
+                  <span style={{ color: "#333" }}>{a.control || "-"}</span>
+                </p>
+                <p style={{ fontSize: 13 }}>
+                  <span className="font-bold avx-ink">Tim sekarang: </span>
+                  <span style={{ color: "#333" }}>{a.currentTeam || "-"}</span>
+                </p>
+                <p style={{ fontSize: 13 }}>
+                  <span className="font-bold avx-ink">Pernah di tim: </span>
+                  <span style={{ color: "#333" }}>{a.pastTeams || "-"}</span>
+                </p>
+                <p style={{ fontSize: 13 }}>
+                  <span className="font-bold avx-ink">Bersedia pindah: </span>
+                  <span style={{ color: "#333" }}>{a.willingToLeave || "-"}</span>
+                </p>
+                <p style={{ fontSize: 13 }}>
+                  <span className="font-bold avx-ink">Pengalaman: </span>
+                  <span style={{ color: "#333" }}>{a.experience || "-"}</span>
+                </p>
+                <p style={{ fontSize: 13 }}>
+                  <span className="font-bold avx-ink">Statistik: </span>
+                  <span style={{ color: "#333" }}>
+                    Race {a.stats?.race || 0} · Wins {a.stats?.wins || 0} · Podium {a.stats?.podium || 0} · Pole {a.stats?.pole || 0}
+                  </span>
+                </p>
+              </div>
+
               <a
-                href={`https://wa.me/${(a.whatsapp || "").replace(/[^0-9]/g, "")}`}
+                href={`https://wa.me/${toWhatsAppNumber(a.whatsapp)}`}
                 target="_blank"
                 rel="noreferrer"
                 className="avx-btn-outline flex items-center justify-center gap-2 py-2 font-bold uppercase text-xs mt-3"
